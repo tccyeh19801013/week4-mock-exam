@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 模擬考</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫和、清楚，像老師親手出的考卷，給小學生自己練習
+   IDEA: 一張考卷——點選作答，老師的紅筆當場批改；最後一頁是訂正練習與成績回條
+   PICTURE: 考卷本身就是主角；每題點下去立刻打勾或打叉，最後出現紅筆圈起來的大分數
+   COLOUR and TYPE: 白紙、鉛筆灰黑字、橫線藍為輔、紅筆紅為重點；Lexend + Noto Sans TC
+   LAYOUT: 單欄考卷 860px，頂部分區連結列，最後是「錯題再練習」與「成績回傳」 */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f5,#14171c);--paper:light-dark(#ffffff,#1c2027);--ink:light-dark(#1d2129,#e8eaee);
+--mute:light-dark(#5d6573,#9aa3b2);--line:light-dark(#d8dee8,#2f3540);--blue:light-dark(#2b5fa8,#7fb0f0);
+--blueBg:light-dark(#eaf1fb,#1d2a3d);--red:light-dark(#d1242f,#ff6b72);--redBg:light-dark(#fdecec,#3a1e22);
+--ok:light-dark(#1a7f45,#5fd394);--okBg:light-dark(#e7f6ed,#173226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stamp{animation:none!important}}
+.sheet{max-width:860px;margin:0 auto;background:var(--paper);min-height:100vh;box-shadow:0 0 0 1px var(--line)}
+header{padding:28px max(4vw,18px) 18px;border-bottom:2px solid var(--ink)}
+.course{color:var(--mute);font-size:14px;margin:0}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:6px 0 4px;text-wrap:balance}
+.sub{margin:0;color:var(--mute);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-top:18px}
+.meta label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.meta input{font:inherit;font-size:16px;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);padding:4px 2px;width:11em}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px max(4vw,18px);overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:flex;align-items:center;gap:6px}
+nav a span{color:var(--mute);font-size:13px}
+a:focus-visible,button:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section{padding:26px max(4vw,18px) 10px}
+h2{font-size:26px;margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+h2 .pts{font-size:15px;color:var(--red);font-weight:700}
+h3{font-size:18px;margin:26px 0 6px;padding-top:14px;border-top:1px dashed var(--line)}
+.intro{margin:0 0 12px;color:var(--mute);font-size:15px}
+.q{padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.stem{display:flex;gap:10px}
+.num{flex:none;font-weight:700;width:2.2em;color:var(--mute)}
+.mark{flex:none;width:28px;height:28px;font-weight:700;color:var(--red);font-size:22px;line-height:28px;text-align:center}
+.mark.good{color:var(--ok)}
+.blank{display:inline-block;min-width:5.5em;border-bottom:2px solid var(--ink);text-align:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px;margin:8px 0 0 2.2em}
+.opts.short{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.opt{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;min-height:44px;font:inherit;font-size:16px;line-height:1.45;background:var(--paper);color:var(--ink);width:100%}
+.opt:hover:not(:disabled){border-color:var(--blue);background:var(--blueBg)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okBg);font-weight:500}
+.opt.wrong{border-color:var(--red);background:var(--redBg);text-decoration:line-through;text-decoration-color:var(--red)}
+.opt.dim{opacity:.55}
+.ans{margin:10px 0 0 2.2em;padding:10px 12px;border-left:4px solid var(--red);background:var(--redBg);font-size:15px;line-height:1.6}
+.ans.good{border-color:var(--ok);background:var(--okBg)}
+.ans[hidden]{display:none}
+.passage{border:2px solid var(--ink);padding:16px 18px;margin:10px 0 6px;font-size:16.5px;line-height:1.75}
+.passage h4{margin:0 0 8px;font-size:19px;text-align:center}
+.passage p{margin:0 0 10px;text-indent:1.5em}.passage p:last-child{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}th{background:var(--blueBg)}
+.box{border:2px solid var(--ink);border-radius:10px;padding:18px;margin:12px 0}
+.box p{margin:0 0 10px}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+button.btn{font:inherit;font-size:16px;font-weight:500;min-height:44px;padding:8px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+button.main,a.main{background:var(--red);border:2px solid var(--red);color:#fff}
+a.main{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:8px;text-decoration:none;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:128px;height:128px;display:grid;place-items:center;text-align:center;color:var(--red);font-weight:700}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring b{font-size:46px;line-height:1;display:block}.ring small{font-size:13px}
+.stamp{animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(1.6) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips div{border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px}
+.chips b{font-size:18px;color:var(--red)}
+.note{font-size:14px;color:var(--mute)}
+.warn{color:var(--red);font-size:15px;font-weight:500}
+.bar{position:sticky;bottom:0;background:var(--paper);border-top:2px solid var(--ink);padding:10px max(4vw,18px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:5;font-size:15px;color:var(--mute)}
+.bar b{color:var(--ink)}
+.bar .sp{flex:1}
+.foot{padding:20px max(4vw,18px) 30px;color:var(--mute);font-size:13px}
+@media(max-width:600px){
+ .opts,.ans{margin-left:0}.num{width:1.9em}body{font-size:16px}
+ .result{grid-template-columns:1fr}.ring{width:110px;height:110px}}
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+<header>
+ <p class="course">3.2 Unit 4 Events · Week 4 · 第二次定期考練習</p>
+ <h1>Week 4 模擬考</h1>
+ <p class="sub">單字（同形異音字、高頻字、Green City 故事字彙）＋ 文法（比較級與最高級）＋ 閱讀測驗。每題直接點選答案，馬上知道對不對；寫完到最後把錯題再練一次，然後回傳成績。</p>
+ <div class="meta">
+  <label>Name <input id="who" autocomplete="off" placeholder="寫上你的名字"></label>
+  <label>Class / No. <input id="seat" style="width:8em" autocomplete="off"></label>
+ </div>
+</header>
+<nav class="scroll" id="nav"></nav>
+<main id="paper"></main>
+<section id="retry"></section>
+<section id="report"></section>
+<div class="bar"><span id="info"></span><span class="sp"></span><button class="btn" id="reset">重新開始</button></div>
+<p class="foot">題目依講義（3.2 U4 Week 4 Spelling: Homographs、Week 4 Grammar 學習單、Green City 字彙）重新出題。分數以「第一次作答」計算；作答進度會暫存在這台裝置的瀏覽器。</p>
+</div>
+
+<script>
+{
+const P=(q,o,a,e)=>({q,o,a,e});
+const S=[
+{id:'vocab',name:'單字',parts:[
+ {title:'Part A　選出最適合填進句子的字',intro:'本週的同形異音字：lead, minute, fine, transplant, consult, research, present, construct, digest, wound',qs:[
+  P('Mr. Lin will ___ our class on a field trip to the science museum.',['lead','fine','wound','digest'],0,'帶「領」全班去校外教學 → lead（唸 /LEED/，帶領）。'),
+  P('The doctors will ___ a new heart into the sick girl next week.',['present','transplant','consult','minute'],1,'把新的心臟「移植」進病人身體 → transplant（動詞，重音 trans-PLANT）。'),
+  P('Before you buy a new bike, you should ___ the online reviews.',['research','construct','consult','lead'],2,'買之前先「查閱」網路評價 → consult 也有「查資料」的意思。'),
+  P('Our class will ___ the history of our town for the school fair.',['digest','wound','fine','research'],3,'為了校慶去「研究」家鄉歷史 → research（will 後面是動詞，重音 re-SEARCH）。'),
+  P('The mayor will ___ a prize to the winner of the art contest.',['present','transplant','minute','consult'],0,'正式「頒發」獎品 → present（動詞，重音 pre-SENT）。'),
+  P('Grandpa ___ the string around the kite handle before we went home.',['lead','wound','construct','research'],1,'把線「纏繞」在風箏把手上 → wound（wind 的過去式，唸 /WOWND/）。'),
+  P('Dust is made of ___ pieces of dirt that float in the air.',['fine','digest','minute','present'],2,'灰塵是「極小的」碎屑 → minute 當形容詞，唸 /my-NOOT/，等於 tiny。'),
+  P('Cows have a special stomach to help them ___ grass.',['construct','consult','wound','digest'],3,'幫助牛「消化」草 → digest（動詞，重音 di-GEST）。')]},
+ {title:'Part B　粗體字在句子裡是什麼意思？',qs:[
+  P('The library charges a small <b>fine</b> if you return a book late.',['Of very high quality','Very thin or delicate','Money paid as a punishment','A gift to say thank you'],2,'書晚還要付錢 → 罰款。fine 當形容詞才是「好的、細緻的」。'),
+  P('The fishing net is held down by small pieces of <b>lead</b>.',['To guide a group','A heavy, soft, gray metal','The first place in a race','A long, strong rope'],1,'用來把漁網壓下去的東西 → 鉛（金屬，唸 /LED/）。'),
+  P('The path has a gentle <b>incline</b>, so the walk is easy for Grandma.',['A feeling of liking something','A surface that slopes upward','A flat and smooth road','A sharp turn to the left'],1,'a gentle incline 前面有 a，是名詞 → 斜坡（重音 IN-cline）。'),
+  P('Mia felt <b>upset</b> when her best friend forgot her birthday.',['Confusion and problems','Calm and relaxed','Unhappy or worried','Surprised and excited'],2,'felt 後面接形容詞 → 難過的、不開心的。'),
+  P('The <b>content</b> of this website is good for young readers.',['Happy and satisfied','The ideas or information inside something','The cover of a book','The price of something'],1,'the content of the website → 網站的「內容」（名詞，重音 CON-tent）。'),
+  P('Lucas will <b>present</b> his report about whales on Monday.',['A gift','Being in a certain place','To show information to others formally','To hide something'],2,'will 後面是動詞 → 發表、報告（重音 pre-SENT）。'),
+  P('The soldier’s <b>wound</b> healed after two weeks.',['Turned or wrapped around','An injury to the body','A round circle','A prize for being brave'],1,'會「癒合」(healed) 的是傷口 → wound 唸 /WOOND/。'),
+  P('My uncle works in <b>finance</b> at a big bank.',['To give money for a project','Money and how it is managed','Building houses','Growing vegetables'],1,'works in finance 是名詞 → 財務、金融（重音 FI-nance）。動詞 fi-NANCE 才是「出資」。')]},
+ {title:'Part C　選出粗體字意思「相同」的句子',intro:'先判斷題目的字是動詞、名詞還是形容詞，再找一樣的。',qs:[
+  P('The children <b>constructed</b> a tall tower out of paper cups.',['The castle is a huge stone construct.','The engineers will construct a dam on the river.','This construct took ten years to finish.','The wooden construct fell during the storm.'],1,'題目是動詞「建造」。只有 B 的 will construct 是動作，其他都是名詞「建築物」。'),
+  P('Doctors often <b>consult</b> each other before a difficult surgery.',['Consult the dictionary if you forget a spelling.','She consulted the bus schedule.','Mom consulted a lawyer about the new house.','I consulted the map to find the way.'],2,'題目是「請教某人」。C 是請教律師（人）；A、B、D 都是「查」字典、時刻表、地圖。'),
+  P('There is only a <b>minute</b> amount of sugar in this drink.',['The bus left one minute ago.','Wait a minute, please!','Under the microscope, we saw minute hairs on the leaf.','It takes ten minutes to walk to school.'],2,'題目是「極小的」。C 的 minute hairs＝微小的毛；其他都是「分鐘」。'),
+  P('The fire alarm caused an <b>upset</b> in the middle of the test.',['The bad news upset everyone.','The surprise fire drill caused a big upset at school.','Ben looked upset after the game.','Please don’t upset the baby.'],1,'題目是名詞「混亂」（caused an upset）。B 也是 caused a big upset；A、D 是動詞，C 是形容詞。'),
+  P('Mom <b>wound</b> the yarn into a big ball.',['The wound on his knee is deep.','The nurse cleaned the wound.','The cat’s wound is getting better.','The river wound around the hill.'],3,'題目是 wind 的過去式「纏繞、繞」。D 是河流「繞」過山丘；A、B、C 都是「傷口」。')]},
+ {title:'Part D　重音和唸法',intro:'大寫的音節要唸重一點。',qs:[
+  P('Our stomachs <b>digest</b> food. 這裡的 digest 怎麼唸？',['DI-gest','di-GEST'],1,'當動詞「消化」→ 重音在後 di-GEST。名詞「摘要」才是 DI-gest。'),
+  P('I got a birthday <b>present</b> from my aunt. 這裡的 present 怎麼唸？',['PRES-ent','pre-SENT'],0,'名詞「禮物」→ 重音在前 PRES-ent。小口訣：名詞重音在前、動詞重音在後。'),
+  P('Old <b>lead</b> pipes can make water unsafe. 這裡的 lead 怎麼唸？',['/LEED/','/LED/'],1,'這裡是金屬「鉛」→ 唸 /LED/，跟 red 押韻。'),
+  P('We looked at a <b>minute</b> bug under the microscope. 這裡的 minute 怎麼唸？',['/MIN-it/','/my-NOOT/'],1,'「微小的」→ /my-NOOT/。「分鐘」才是 /MIN-it/。')]},
+ {title:'Part E　高頻字與故事字彙（Green City）',qs:[
+  P('Strong winds can ___ old trees and power lines.',['protect','destroy','collect','plant'],1,'強風會「摧毀」樹和電線 → destroy。'),
+  P('Joining the robot club is a great ___ to learn new skills.',['opportunity','equation','sustainability','incline'],0,'學新技能的好「機會」→ opportunity。'),
+  P('The artist will ___ old glass bottles to make a colorful window.',['waste','reclaim','destroy','digest'],1,'把舊玻璃瓶拿回來「再利用」→ reclaim。'),
+  P('Mr. Chen asked us to solve the ___ “5 + x = 12.”',['opportunity','sequence','equation','story'],2,'有等號、兩邊相等的算式 → equation 方程式。'),
+  P('The cookies were shared ___ the six children.',['between','among','beside','across'],1,'三個以上分享用 among；兩個之間才用 between。'),
+  P('___ means using water and energy carefully so there is enough for the future.',['Sustainability','Opportunity','Equation','Content'],0,'小心使用資源、不傷害環境 → sustainability 永續。'),
+  P('It took two years to ___ the new train station.',['consult','construct','digest','present'],1,'花兩年「建造」車站 → construct。')]}
+]},
+{id:'grammar',name:'文法',parts:[
+ {title:'Part A　比較級與最高級：選出正確答案',intro:'比兩個用 -er / more；比三個以上用 the -est / the most。',qs:[
+  P('My sister’s room is ___ than mine.',['clean','cleaner','cleanest','more cleaner'],1,'有 than，比兩個 → cleaner。more 和 -er 不能一起用。'),
+  P('Of all the fruits in the basket, the watermelon is ___.',['heavy','heavier','the heaviest','the most heavy'],2,'Of all…（全部裡面）→ 最高級。heavy 子音+y 改 i：the heaviest。'),
+  P('This math test was ___ than the last one, so many students finished early.',['easy','easier','easiest','more easier'],1,'than → 比較級。easy → easier（y 改 i 加 er）。'),
+  P('July is usually ___ month of the year in Taiwan.',['hotter','the hotter','the hottest','the most hot'],2,'一年十二個月裡面 → 最高級。hot 短母音＋單子音，要重複 t：the hottest。'),
+  P('The story about the brave dog was ___ than the one about the cat.',['exciting','more exciting','most exciting','excitinger'],1,'than → 比較級。長的字前面加 more：more exciting。'),
+  P('Of the three paintings, Lily’s is ___.',['more colorful','the most colorful','colorfuler','the colorfulest'],1,'三個裡面 → 最高級；長字用 the most：the most colorful。'),
+  P('My grandma’s soup is ___ soup I have ever tasted.',['good','better','the best','the most good'],2,'「我吃過最好喝的」→ 最高級。good 不規則：good → better → best。'),
+  P('The traffic today is ___ than it was yesterday.',['bad','worse','worst','badder'],1,'than → 比較級。bad 不規則：bad → worse → worst。'),
+  P('Kaohsiung is ___ from Taipei than Hsinchu is.',['far','farther','farthest','the farthest'],1,'比兩個地方的距離，有 than → farther。'),
+  P('Our team scored ___ points than the other team, so we lost.',['few','fewer','fewest','the fewest'],1,'than → 比較級。分數比較「少」所以輸了 → fewer。'),
+  P('Which sentence is correct?',['Mount Jade is the higher mountain in Taiwan.','Mount Jade is the highest mountain in Taiwan.','Mount Jade is the most high mountain in Taiwan.','Mount Jade is higher mountain in Taiwan.'],1,'in Taiwan（台灣所有的山裡）→ 最高級 the highest。high 是短字，不用 most。'),
+  P('Which sentence is correct?',['This puzzle is more difficult than that one.','This puzzle is difficulter than that one.','This puzzle is most difficult than that one.','This puzzle is more difficulter than that one.'],0,'difficult 是長字 → more difficult than。不能說 difficulter，也不能 more 加 -er。')]},
+ {title:'Part B　選出意思「相同」的句子',qs:[
+  P('Jenny is older than Ben.',['Ben is older than Jenny.','Ben is younger than Jenny.','Jenny and Ben are the same age.','Jenny is younger than Ben.'],1,'Jenny 比較老 ＝ Ben 比較年輕。把兩個人對調，形容詞也要變成相反詞。'),
+  P('The blue pencil is the longest of the three pencils.',['The other two pencils are shorter than the blue pencil.','One pencil is longer than the blue pencil.','All three pencils are the same length.','The blue pencil is shorter than the others.'],0,'藍色最長 ＝ 另外兩枝都比它短。'),
+  P('The red bag costs more than the green bag.',['The green bag is more expensive than the red bag.','The green bag is cheaper than the red bag.','The two bags cost the same.','The red bag is cheaper than the green bag.'],1,'紅色比較貴 ＝ 綠色比較便宜（cheaper）。'),
+  P('No other student in the class is as tall as Kevin.',['Kevin is the shortest student in the class.','Kevin is the tallest student in the class.','Kevin is taller than only one student.','Kevin and another student are the same height.'],1,'「沒有別人跟 Kevin 一樣高」＝ Kevin 是全班最高的。')]},
+ {title:'Part C　括號裡的字要變成哪個形式？',qs:[
+  P('My brother is ___ (tall) than my father now.',['tall','taller','tallest','more tall'],1,'than → 比較級 taller。'),
+  P('Today is ___ (happy) day of my life!',['happier','the happier','the happiest','the most happiest'],2,'「我人生中最快樂的一天」→ 最高級，y 改 i：the happiest。不能 most 和 -est 一起用。'),
+  P('Elephants are ___ (large) than horses.',['larger','largeer','largest','more large'],0,'字尾已經有 e，只加 r：larger。'),
+  P('Sun Moon Lake is one of ___ (beautiful) places in Taiwan.',['more beautiful','the most beautiful','beautifuler','the beautifulest'],1,'in Taiwan → 最高級；長字用 the most beautiful。'),
+  P('My cold is ___ (bad) today than it was yesterday.',['badder','worst','the worst','worse'],3,'than → 比較級；bad 不規則變化：worse。')]}
+]},
+{id:'reading',name:'閱讀',parts:[
+ {title:'Passage 1　A Second Chance for Pine Hill',passage:`<h4>A Second Chance for Pine Hill</h4>
+<p>In the spring of 2019, a powerful storm hit the small town of Pine Hill. In just a few minutes, strong winds destroyed the school, the library, and more than half of the homes. Nobody was badly hurt, but many families lost almost everything.</p>
+<p>At first, people felt upset and hopeless. Then the town leaders met to talk about the future. “We can build the same old town again,” said Mayor Rosa Diaz, “or we can see this as an opportunity to build a better one.” The people of Pine Hill chose the second idea. They decided to make sustainability the center of their plan.</p>
+<p>The workers constructed the new school with thick walls and large windows. Sunlight now fills every classroom, so the school uses much less electricity than the old one did. Solar panels on the roof make some of the power, and a small wind farm on the hill makes the rest.</p>
+<p>Families also reclaimed wood and bricks from the broken buildings. A local artist used pieces of old glass to make a colorful window for the new library. “Every piece of this town has a story,” she said.</p>
+<p>Today, Pine Hill is greener than it has ever been. Visitors come from other towns to research how the people did it. The mayor likes to present the town’s story at meetings around the country. “The storm took a lot from us,” she says, “but it also gave us a chance to become stronger.”</p>`,qs:[
+  P('What is the passage mainly about?',['How big storms are formed','How a town rebuilt itself in a greener way after a storm','Why solar panels cost so much money','How to make a colorful glass window'],1,'整篇在講 Pine Hill 被暴風摧毀後，用環保的方式重建。A、C、D 都只是小細節或沒提到。'),
+  P('Why does the new school use less electricity than the old one?',['It has fewer students than before.','Large windows let sunlight fill the classrooms.','The school closes earlier every day.','The students do not use computers.'],1,'第三段：large windows… Sunlight now fills every classroom, so the school uses much less electricity。'),
+  P('In paragraph 4, the word <b>reclaimed</b> most likely means ___.',['threw away','bought new','took back to use again','painted'],2,'從壞掉的房子把木頭和磚塊拿回來「再利用」→ took back to use again。'),
+  P('In the last paragraph, <b>present</b> means ___.',['a gift','being in a place','to show or tell information formally','right now'],2,'The mayor likes to present the town’s story → 動詞「發表、介紹」（重音 pre-SENT）。'),
+  P('Which sentence about Pine Hill is TRUE?',['Many people were badly hurt in the storm.','All of the town’s power comes from the wind farm.','The mayor wanted to build the same old town again.','People from other towns visit to learn from Pine Hill.'],3,'最後一段：Visitors come from other towns to research how the people did it。A：Nobody was badly hurt；B：太陽能也有發電；C：鎮長想蓋更好的。'),
+  P('How did the people’s feelings change in the story?',['From excited to bored','From upset and hopeless to hopeful and proud','From happy to upset','They were angry the whole time'],1,'一開始 upset and hopeless，最後鎮長說 a chance to become stronger，充滿希望。')]},
+ {title:'Passage 2　Green Week Recycling Contest',passage:`<h4>Green Week Recycling Contest Results</h4>
+<p style="text-indent:0">During Green Week, three classes collected things to recycle. Here are the results.</p>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Paper (kg)</th><th>Plastic bottles</th><th>Cans</th></tr></thead>
+<tbody><tr><td>Class 3A</td><td>42</td><td>120</td><td>35</td></tr><tr><td>Class 3B</td><td>38</td><td>150</td><td>60</td></tr><tr><td>Class 3C</td><td>55</td><td>95</td><td>48</td></tr></tbody></table></div>`,qs:[
+  P('Which class collected the most paper?',['Class 3A','Class 3B','Class 3C','They collected the same amount.'],2,'紙類：3A 42、3B 38、3C 55 → 3C 最多。'),
+  P('Which sentence is TRUE?',['Class 3A collected more bottles than Class 3B.','Class 3B collected the most cans.','Class 3C collected more bottles than Class 3A.','Class 3A collected the most paper.'],1,'鋁罐：3B 60 最多 → B 正確。A：120 比 150 少；C：95 比 120 少；D：3C 紙最多。'),
+  P('Which class collected the fewest plastic bottles?',['Class 3A','Class 3B','Class 3C','Class 3A and 3B'],2,'寶特瓶：120、150、95 → 3C 的 95 最少，用 the fewest。'),
+  P('Class 3A collected ___ cans than Class 3C.',['more','fewer','the most','the fewest'],1,'3A 35 罐，3C 48 罐 → 3A 比較少；有 than 用比較級 fewer。')]}
+]}];
+
+const TO=['tccyeh@mail.ctsh.hcc.edu.tw','summeryeh0308@gmail.com'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=s=>s.replace('___','<span class="blank">&nbsp;</span>');
+const L='ABCD';
+const all=[];
+const optsHtml=(q,k,order,tag)=>{const short=q.o.every(o=>o.length<16);
+ return `<div class="opts${short?' short':''}">${order.map((i,pos)=>`<button type="button" class="opt" data-${tag}="${k}" data-i="${i}">(${L[pos]}) ${q.o[i]}</button>`).join('')}</div>`;};
+$('#paper').innerHTML=S.map(sec=>{
+ const parts=sec.parts.map(p=>{
+  const qs=p.qs.map(q=>{const k=all.length;q.k=k;q.sec=sec.id;q.n=k+1;all.push(q);
+   return `<div class="q" id="box${k}"><div class="stem"><span class="num">${q.n}.</span><span style="flex:1">${blank(q.q)}</span><span class="mark" id="m${k}"></span></div>${optsHtml(q,k,q.o.map((_,i)=>i),'k')}<div class="ans" id="a${k}" hidden></div></div>`;}).join('');
+  return `<h3>${p.title}</h3>${p.intro?`<p class="intro">${p.intro}</p>`:''}${p.passage?`<div class="passage">${p.passage}</div>`:''}${qs}`;
+ }).join('');
+ const cnt=sec.parts.reduce((a,p)=>a+p.qs.length,0);
+ return `<section id="${sec.id}"><h2>${sec.name}<span class="pts">共 ${cnt} 題</span></h2>${parts}</section>`;
+}).join('');
+
+const KEY='week4-mock-v2';
+const blankState=()=>({first:{},who:'',seat:'',queue:null,cur:null,tries:0,fixed:0});
+let st=blankState();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.first)st=Object.assign(blankState(),s);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const done=()=>Object.keys(st.first).length;
+const ok=q=>st.first[q.k]===q.a;
+const wrongs=()=>all.filter(q=>q.k in st.first&&!ok(q));
+
+function paint(q){
+ const v=st.first[q.k],has=v!==undefined,good=has&&v===q.a;
+ document.querySelectorAll(`[data-k="${q.k}"]`).forEach(b=>{const i=+b.dataset.i;b.disabled=has;
+  b.classList.toggle('right',has&&i===q.a);b.classList.toggle('wrong',has&&i===v&&!good);b.classList.toggle('dim',has&&i!==q.a&&i!==v);});
+ const m=$('#m'+q.k);m.textContent=has?(good?'✓':'✗'):'';m.classList.toggle('good',good);
+ const a=$('#a'+q.k);a.hidden=!has;a.classList.toggle('good',good);
+ a.innerHTML=has?`<b>${good?'答對了！':'正確答案是 '+q.o[q.a]}</b><br>${q.e}`:'';
+}
+function info(){
+ const right=all.filter(ok).length;
+ $('#info').innerHTML=`已作答 <b>${done()}</b> / ${all.length}　答對 <b>${right}</b>`;
+ $('#nav').innerHTML=S.map(s=>{const qs=all.filter(q=>q.sec===s.id);return `<a href="#${s.id}">${s.name} <span>${qs.filter(q=>q.k in st.first).length}/${qs.length}</span></a>`;}).join('')+`<a href="#retry">錯題再練</a><a href="#report">回傳成績</a>`;
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function retry(){
+ const el=$('#retry');const left=all.length-done();
+ let h=`<h2>錯題再練習</h2>`;
+ if(left){el.innerHTML=h+`<div class="box"><p>還有 <b>${left}</b> 題沒寫完。全部寫完後，這裡會把你答錯的題目再出一次（選項順序會打亂），一直練到全部答對為止。</p></div>`;return;}
+ const w=wrongs();
+ if(!w.length){el.innerHTML=h+`<div class="box"><p>太厲害了，第一次就全部答對，沒有錯題要練習！往下回傳成績吧。</p></div>`;return;}
+ if(!st.queue){st.queue=shuffle(w.map(q=>q.k));st.fixed=0;st.tries=0;st.cur=null;save();}
+ const pct=Math.round(st.fixed/w.length*100);
+ if(!st.queue.length){el.innerHTML=h+`<div class="box"><div class="prog"><i style="width:100%"></i></div><p>錯題全部訂正完成！你一共練了 <b>${st.tries}</b> 次，把 <b>${w.length}</b> 題錯題都答對了。往下回傳成績。</p></div>`;return;}
+ const q=all[st.queue[0]];
+ if(!st.cur||st.cur.k!==q.k)st.cur={k:q.k,order:shuffle(q.o.map((_,i)=>i)),pick:null};
+ const c=st.cur,picked=c.pick!==null,good=picked&&c.pick===q.a;
+ const sec=S.find(s=>s.id===q.sec);const part=sec.parts.find(p=>p.qs.includes(q));
+ el.innerHTML=h+`<p class="intro">第一次答錯 ${w.length} 題。答錯的題目會排到後面再出現，答對就過關。</p>
+ <div class="box"><div class="prog"><i style="width:${pct}%"></i></div><p class="note">已訂正 ${st.fixed} / ${w.length} 題 · 原本第 ${q.n} 題（${sec.name}／${part.title.split('　')[0]}）</p>
+ ${part.passage?`<details><summary>看文章 ${esc(part.title.split('　')[1]||'')}</summary><div class="passage">${part.passage}</div></details>`:''}
+ <div class="stem"><span style="flex:1">${blank(q.q)}</span><span class="mark${good?' good':''}">${picked?(good?'✓':'✗'):''}</span></div>
+ <div style="margin-left:-2.2em">${optsHtml(q,q.k,c.order,'r')}</div>
+ ${picked?`<div class="ans${good?' good':''}" style="margin-left:0"><b>${good?'答對了！':'還不對，正確答案是 '+q.o[q.a]+'，等一下會再考你一次。'}</b><br>${q.e}</div><div class="row"><button class="btn main" id="next">下一題</button></div>`:''}</div>`;
+ el.querySelectorAll('[data-r]').forEach(b=>{const i=+b.dataset.i;if(picked){b.disabled=true;b.classList.toggle('right',i===q.a);b.classList.toggle('wrong',i===c.pick&&!good);b.classList.toggle('dim',i!==q.a&&i!==c.pick);}});
+}
+function result(){
+ const r=all.filter(ok).length,pts=Math.round(r/all.length*100);
+ const secs=S.map(s=>{const qs=all.filter(q=>q.sec===s.id);return {name:s.name,r:qs.filter(ok).length,n:qs.length};});
+ const wl=wrongs().map(q=>q.n);
+ return {r,pts,secs,wl};
+}
+function reportText(){
+ const x=result();const w=wrongs();
+ const fin=done()===all.length;const prac=!w.length?'第一次就全對，不需訂正':(st.queue&&!st.queue.length?`錯題已全部訂正（共練習 ${st.tries} 次）`:`錯題訂正未完成（已訂正 ${st.fixed}/${w.length} 題）`);
+ return `Week 4 模擬考成績回報
+姓名：${st.who||'（未填）'}
+班級／座號：${st.seat||'（未填）'}
+完成時間：${new Date().toLocaleString('zh-TW')}
+
+總分：${x.pts} 分（第一次作答答對 ${x.r} / ${all.length} 題）${fin?'':'　※ 尚有 '+(all.length-done())+' 題未作答'}
+${x.secs.map(s=>`・${s.name}：${s.r} / ${s.n}`).join('\n')}
+第一次答錯的題號：${x.wl.length?x.wl.join(', '):'無'}
+錯題訂正：${prac}`;
+}
+function report(){
+ const el=$('#report');const x=result();const left=all.length-done();
+ const w=wrongs();const practiceDone=!w.length||(st.queue&&!st.queue.length);
+ const body=reportText();
+ const href=`mailto:${TO.join(',')}?subject=${encodeURIComponent(`Week 4 模擬考成績－${st.who||'未填姓名'}`)}&body=${encodeURIComponent(body)}`;
+ el.innerHTML=`<h2>回傳成績</h2><div class="box">
+ <div class="result"><div class="ring${left?'':' stamp'}"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8c30 0 52 20 52 50s-22 54-54 54S7 88 8 58 32 6 64 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><div><b>${x.pts}</b><small>分</small></div></div>
+ <div><p style="margin:0 0 8px">第一次作答答對 <b>${x.r}</b> / ${all.length} 題</p><div class="chips">${x.secs.map(s=>`<div>${s.name}　<b>${s.r}</b> / ${s.n}</div>`).join('')}</div></div></div>
+ ${left?`<p class="warn" style="margin-top:12px">還有 ${left} 題沒寫，寫完再回傳喔。</p>`:''}
+ ${!left&&!practiceDone?`<p class="warn" style="margin-top:12px">錯題還沒練完，建議先到上面「錯題再練習」訂正完再回傳。</p>`:''}
+ ${!st.who.trim()?`<p class="warn" style="margin-top:12px">請先在最上面寫上你的名字。</p>`:''}
+ <div class="row"><a class="main" id="mail" href="${esc(href)}" target="_blank" rel="noopener">用 Email 回傳成績</a><button class="btn" id="copy">複製成績</button><span class="note" id="copied" aria-live="polite"></span></div>
+ <p class="note" style="margin-top:12px">按下後會打開寄信程式，收件人和內容都填好了，按「傳送」就完成。如果沒有打開寄信程式，請按「複製成績」，自己寄到：<br>${TO.map(esc).join('<br>')}</p>
+ <details><summary class="note">看看會寄出的內容</summary><pre style="white-space:pre-wrap;font:14px/1.6 inherit">${esc(body)}</pre></details></div>`;
+}
+function all_(){all.forEach(paint);info();retry();report();}
+
+$('#paper').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;
+ const k=+b.dataset.k;if(k in st.first)return;st.first[k]=+b.dataset.i;save();paint(all[k]);info();retry();report();});
+$('#retry').addEventListener('click',e=>{
+ const b=e.target.closest('[data-r]');
+ if(b&&!b.disabled&&st.cur&&st.cur.pick===null){const q=all[st.cur.k];st.cur.pick=+b.dataset.i;st.tries++;save();retry();report();return;}
+ if(e.target.id==='next'){const q=all[st.cur.k];const k=st.queue.shift();
+  if(st.cur.pick===q.a)st.fixed++;else st.queue.push(k);
+  st.cur=null;save();retry();report();$('#retry').scrollIntoView({block:'start'});}
+});
+$('#report').addEventListener('click',e=>{if(e.target.id!=='copy')return;
+ navigator.clipboard.writeText(reportText()).then(()=>{$('#copied').textContent='已複製，可以貼到信件裡寄出。';},()=>{$('#copied').textContent='沒辦法自動複製，請展開下方內容自己選取複製。';});});
+$('#who').addEventListener('input',e=>{st.who=e.target.value;save();report();});
+$('#seat').addEventListener('input',e=>{st.seat=e.target.value;save();report();});
+let sure=false;
+$('#reset').addEventListener('click',()=>{
+ if(!sure&&done()){sure=true;$('#reset').textContent='確定清除？再按一次';setTimeout(()=>{sure=false;$('#reset').textContent='重新開始';},4000);return;}
+ sure=false;$('#reset').textContent='重新開始';const who=st.who,seat=st.seat;st=blankState();st.who=who;st.seat=seat;save();all_();window.scrollTo({top:0});});
+$('#who').value=st.who;$('#seat').value=st.seat;
+all_();
+}
+</script>
+</body>
+</html>
